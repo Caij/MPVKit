@@ -19,36 +19,29 @@ let package = Package(
         .target(
             name: "_MPVKit",
             dependencies: [
-                "Libmpv", "_FFmpeg", "Libuchardet", "Libbluray",
-                .target(name: "Libluajit", condition: .when(platforms: [.macOS])),
+                "Libmpv", "_FFmpeg",
             ],
             path: "Sources/_MPVKit",
             linkerSettings: [
-                .linkedFramework("AVFoundation"),
+                .linkedFramework("AudioToolbox"),
                 .linkedFramework("CoreAudio"),
             ]
         ),
         .target(
             name: "_FFmpeg",
             dependencies: [
-                "Libavcodec", "Libavdevice", "Libavfilter", "Libavformat", "Libavutil", "Libswresample", "Libswscale",
-                "Libssl", "Libcrypto", "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz",
-                "MoltenVK", "Libshaderc_combined", "lcms2", "Libplacebo", "Libdovi", "Libunibreak",
-                "gmp", "nettle", "hogweed", "gnutls", "Libdav1d", "Libuavs3d"
+                "Libavcodec", "Libavfilter", "Libavformat", "Libavutil", "Libswresample", "Libswscale",
+                "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz", "Libunibreak",
+                "Libplacebo",
+                "gmp", "nettle", "hogweed", "gnutls",
             ],
             path: "Sources/_FFmpeg",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
-                .linkedFramework("CoreVideo"),
                 .linkedFramework("CoreFoundation"),
-                .linkedFramework("CoreMedia"),
-                .linkedFramework("Metal"),
-                .linkedFramework("VideoToolbox"),
-                .linkedLibrary("bz2"),
+                .linkedFramework("CoreText"),
+                .linkedFramework("Security"),
                 .linkedLibrary("iconv"),
-                .linkedLibrary("expat"),
-                .linkedLibrary("resolv"),
-                .linkedLibrary("xml2"),
                 .linkedLibrary("z"),
                 .linkedLibrary("c++"),
             ]
@@ -56,36 +49,30 @@ let package = Package(
         .target(
             name: "_MPVKit-GPL",
             dependencies: [
-                "Libmpv-GPL", "_FFmpeg-GPL", "Libuchardet", "Libbluray",
-                .target(name: "Libluajit", condition: .when(platforms: [.macOS])),
+                "Libmpv-GPL", "_FFmpeg-GPL",
             ],
             path: "Sources/_MPVKit-GPL",
             linkerSettings: [
-                .linkedFramework("AVFoundation"),
+                .linkedFramework("AudioToolbox"),
                 .linkedFramework("CoreAudio"),
             ]
         ),
         .target(
             name: "_FFmpeg-GPL",
             dependencies: [
-                "Libavcodec-GPL", "Libavdevice-GPL", "Libavfilter-GPL", "Libavformat-GPL", "Libavutil-GPL", "Libswresample-GPL", "Libswscale-GPL",
-                "Libssl", "Libcrypto", "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz",
-                "MoltenVK", "Libshaderc_combined", "lcms2", "Libplacebo", "Libdovi", "Libunibreak",
-                "Libsmbclient", "gmp", "nettle", "hogweed", "gnutls", "Libdav1d", "Libuavs3d"
+                "Libavcodec-GPL", "Libavfilter-GPL", "Libavformat-GPL", "Libavutil-GPL", "Libswresample-GPL", "Libswscale-GPL",
+                "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz", "Libunibreak",
+                "Libplacebo",
+                "Libsmbclient", "gmp", "nettle", "hogweed", "gnutls",
             ],
             path: "Sources/_FFmpeg-GPL",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
-                .linkedFramework("CoreVideo"),
                 .linkedFramework("CoreFoundation"),
-                .linkedFramework("CoreMedia"),
-                .linkedFramework("Metal"),
-                .linkedFramework("VideoToolbox"),
-                .linkedLibrary("bz2"),
+                .linkedFramework("CoreText"),
+                .linkedFramework("Security"),
                 .linkedLibrary("iconv"),
-                .linkedLibrary("expat"),
                 .linkedLibrary("resolv"),
-                .linkedLibrary("xml2"),
                 .linkedLibrary("z"),
                 .linkedLibrary("c++"),
             ]
@@ -100,11 +87,6 @@ let package = Package(
             name: "Libavcodec-GPL",
             url: "https://github.com/mpvkit/MPVKit/releases/download/0.41.0/Libavcodec-GPL.xcframework.zip",
             checksum: "41955b57c7303678ae563489d452ba202a279f42c909b6bf2fa3aa08df5e9b44"
-        ),
-        .binaryTarget(
-            name: "Libavdevice-GPL",
-            url: "https://github.com/mpvkit/MPVKit/releases/download/0.41.0/Libavdevice-GPL.xcframework.zip",
-            checksum: "ac7ce10c8fc2cec8a684c7d0bca3658bb01292f7624108653bee887db80917f7"
         ),
         .binaryTarget(
             name: "Libavformat-GPL",
@@ -132,17 +114,6 @@ let package = Package(
             checksum: "0744713463132e5f5df0e9f2624eb764a4275887f04b6ac46b5d7eb3fe144743"
         ),
         //AUTO_GENERATE_TARGETS_BEGIN//
-
-        .binaryTarget(
-            name: "Libcrypto",
-            url: "https://github.com/mpvkit/openssl-build/releases/download/3.3.5/Libcrypto.xcframework.zip",
-            checksum: "593283be2a90f7fd66f6e6ed331b2f099cf403e0926fe3b4ac09a7062b793965"
-        ),
-        .binaryTarget(
-            name: "Libssl",
-            url: "https://github.com/mpvkit/openssl-build/releases/download/3.3.5/Libssl.xcframework.zip",
-            checksum: "ff5ffd43d015d7285fd37e4a3145b25cbd8d2842740bd629a711c299a20e226a"
-        ),
 
         .binaryTarget(
             name: "gmp",
@@ -204,105 +175,46 @@ let package = Package(
         ),
 
         .binaryTarget(
-            name: "Libbluray",
-            url: "https://github.com/mpvkit/libbluray-build/releases/download/1.4.0/Libbluray.xcframework.zip",
-            checksum: "bc037d34e2b0b5ab7f202fb371f5fb298136cc66fdf406c2172185d06f53f18d"
-        ),
-
-        .binaryTarget(
-            name: "Libuavs3d",
-            url: "https://github.com/mpvkit/libuavs3d-build/releases/download/1.2.1-xcode/Libuavs3d.xcframework.zip",
-            checksum: "1e69250279be9334cd2f6849abdc884c8e4bb29212467b6f071fdc1ac2010b6b"
-        ),
-
-        .binaryTarget(
-            name: "Libdovi",
-            url: "https://github.com/mpvkit/libdovi-build/releases/download/3.3.2/Libdovi.xcframework.zip",
-            checksum: "e693e239808350868e79c5448ef9f02e2716bc822dd8632a41a368a1eae5ca7d"
-        ),
-
-        .binaryTarget(
-            name: "MoltenVK",
-            url: "https://github.com/mpvkit/moltenvk-build/releases/download/1.4.1/MoltenVK.xcframework.zip",
-            checksum: "9bd1ca1e4563bacd25d6e55d37b10341d50b2601bc2684bc332188e79daa2b79"
-        ),
-
-        .binaryTarget(
-            name: "Libshaderc_combined",
-            url: "https://github.com/mpvkit/libshaderc-build/releases/download/2025.5.0/Libshaderc_combined.xcframework.zip",
-            checksum: "758047b615708575b580eb960a2d083f760a29dc462d6eaa360416c946ce433b"
-        ),
-
-        .binaryTarget(
-            name: "lcms2",
-            url: "https://github.com/mpvkit/lcms2-build/releases/download/2.17.0/lcms2.xcframework.zip",
-            checksum: "dc0dce0606f6ab6841a8ec5a6bd4448e2f3ef00661a050460f806c9393dc6982"
-        ),
-
-        .binaryTarget(
             name: "Libplacebo",
-            url: "https://github.com/mpvkit/libplacebo-build/releases/download/7.351.0-2512/Libplacebo.xcframework.zip",
-            checksum: "3b2bd57b82549566963effadf0891a141448d9f89c7d48fca0b8f823b854bac6"
-        ),
-
-        .binaryTarget(
-            name: "Libdav1d",
-            url: "https://github.com/mpvkit/libdav1d-build/releases/download/1.5.2-xcode/Libdav1d.xcframework.zip",
-            checksum: "8a8b78e23e28ecc213232805f3c1936141fc9befe113e87234f4f897f430a532"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libplacebo.xcframework.zip",
+            checksum: "2326f08d774a53a2d51dd3c33932af824b652163d95dc1f29b4fe3dfcb26e608"
         ),
 
         .binaryTarget(
             name: "Libavcodec",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libavcodec.xcframework.zip",
-            checksum: "58d69619fdd98661649adfaf8d3b5e5d31bc0b505c67262ed2986d3105c58c52"
-        ),
-        .binaryTarget(
-            name: "Libavdevice",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libavdevice.xcframework.zip",
-            checksum: "bdcc2278e6db2bbcb9795b2f15bb6e0ed45d25981c722cc1631fbfdddeb503aa"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavcodec.xcframework.zip",
+            checksum: "e2aaadc48e79b63ffead9f79113ac68ec0e0e696d24bcfa1f7ce5875a67c4240"
         ),
         .binaryTarget(
             name: "Libavformat",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libavformat.xcframework.zip",
-            checksum: "cfd384dacba7ae1200670a0df8748ab7f61e23202cc90ca8ab567a47053a0a57"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavformat.xcframework.zip",
+            checksum: "e27326d645e028e8e2d15a345a20dbb4f8271396ce38e8785a85a9ee4b269831"
         ),
         .binaryTarget(
             name: "Libavfilter",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libavfilter.xcframework.zip",
-            checksum: "db48816777ada82541875d0682758064893edd3a344caa8d8641189c5f9cd759"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavfilter.xcframework.zip",
+            checksum: "a39e037a4b98073532af1020460e4ed9174def71f42596c7986a5dacd9c86372"
         ),
         .binaryTarget(
             name: "Libavutil",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libavutil.xcframework.zip",
-            checksum: "b5f948d9247b4927e7bd7b78b5b2d0b14d4216fe8364630e2d1f29eaadafb1ae"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavutil.xcframework.zip",
+            checksum: "9108ee5ba8653585293a783fd60c0fbc87e026ae7f393f5364f7156f750ffa0d"
         ),
         .binaryTarget(
             name: "Libswresample",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libswresample.xcframework.zip",
-            checksum: "0b3cb611800759813511c5f3e88054dfdda918237557db3eedfbe1115e5b09a8"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libswresample.xcframework.zip",
+            checksum: "2c35f80ffa23d419d4b7bff7ef72a021484fd7e34b71f7a4877dd624028f8ec5"
         ),
         .binaryTarget(
             name: "Libswscale",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libswscale.xcframework.zip",
-            checksum: "d6c53bd29ed21ba164a4ba8a4c1caaf76b53489b121faefa11755755ba957298"
-        ),
-
-        .binaryTarget(
-            name: "Libuchardet",
-            url: "https://github.com/mpvkit/libuchardet-build/releases/download/0.0.8-xcode/Libuchardet.xcframework.zip",
-            checksum: "503202caa0dafb6996b2443f53408a713b49f6c2d4a26d7856fd6143513a50d7"
-        ),
-
-        .binaryTarget(
-            name: "Libluajit",
-            url: "https://github.com/mpvkit/libluajit-build/releases/download/2.1.0-xcode/Libluajit.xcframework.zip",
-            checksum: "8e76f267ee100ff5f3bbde7641b2240566df722241cdf8e135be7ef3d29e237a"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libswscale.xcframework.zip",
+            checksum: "094380044c7918418cdac71ad0167476627fbdc7af6b5660b12d71f2ec33b0e3"
         ),
 
         .binaryTarget(
             name: "Libmpv",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.1/Libmpv.xcframework.zip",
-            checksum: "fb1bc16a7b7dbed0a2a56a3249be09f0799def72c0f6f1dc42833d1396252f07"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libmpv.xcframework.zip",
+            checksum: "04840641d18ef2df59e2d457d4c9b626043249adcd7835cea4a785930f3ddb94"
         ),
         //AUTO_GENERATE_TARGETS_END//
     ]

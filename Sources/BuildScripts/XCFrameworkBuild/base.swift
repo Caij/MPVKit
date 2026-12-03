@@ -584,7 +584,8 @@ class BaseBuild {
 
         [built-in options]
         default_library = 'static'
-        buildtype = 'release'
+        buildtype = '\(BaseBuild.options.enableDebug ? "debug" : "minsize")'
+        debug = \(BaseBuild.options.enableDebug ? "true" : "false")
         prefix = '\(prefix.path)'
         c_args = [\(cFlags)]
         cpp_args = [\(cFlags)]

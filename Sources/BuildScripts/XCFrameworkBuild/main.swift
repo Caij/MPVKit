@@ -4,38 +4,32 @@ do {
     let options = try ArgumentOptions.parse(CommandLine.arguments)
     try Build.performCommand(options)
 
-    // SSL
-    try BuildOpenSSL().buildALL()
+    // SSL (FFmpeg uses gnutls; openssl is unused)
     try BuildGmp().buildALL()
     try BuildNettle().buildALL()
     try BuildGnutls().buildALL()
 
-    // libass
+    // libass (required by mpv meson.build)
     try BuildUnibreak().buildALL()
     try BuildFreetype().buildALL()
     try BuildFribidi().buildALL()
     try BuildHarfbuzz().buildALL()
     try BuildASS().buildALL()
 
-    // libsmbclient
-    try BuildSmbclient().buildALL()
+    // libsmbclient (GPL only; skip downloading 30MB zip in LGPL builds)
+    if BaseBuild.options.enableGPL {
+        try BuildSmbclient().buildALL()
+    } else {
+        try BuildSmbclient().afterBuild()
+    }
 
-    // libbluray
-    try BuildBluray().buildALL()
-    
-    // ffmpeg
-    try BuildUavs3d().buildALL()
-    try BuildDovi().buildALL()
-    try BuildVulkan().buildALL()
-    try BuildShaderc().buildALL()
-    try BuildLittleCms().buildALL()
+    // minimal libplacebo (required by mpv meson.build; GPU/shader/dovi/lcms disabled)
     try BuildPlacebo().buildALL()
-    try BuildDav1d().buildALL()
+
+    // ffmpeg (audio-only)
     try BuildFFMPEG().buildALL()
 
-    // mpv
-    try BuildUchardet().buildALL()
-    try BuildLuaJIT().buildALL()
+    // mpv (audio-only)
     try BuildMPV().buildALL()
 } catch {
     print(error.localizedDescription)
@@ -44,15 +38,13 @@ do {
 
 
 enum Library: String, CaseIterable {
-    case libmpv, FFmpeg, libshaderc, vulkan, lcms2, libdovi, openssl, libunibreak, libfreetype, libfribidi, libharfbuzz, libass, libsmbclient, libplacebo, libdav1d, gmp, nettle, gnutls, libuchardet, libbluray, libluajit, libuavs3d
+    case libmpv, FFmpeg, libunibreak, libfreetype, libfribidi, libharfbuzz, libass, libsmbclient, libplacebo, gmp, nettle, gnutls
     var version: String {
         switch self {
         case .libmpv:
             return "v0.41.0"
         case .FFmpeg:
             return "n8.0.1"
-        case .openssl:
-            return "3.3.5"
         case .gnutls:
             return "3.8.11"
         case .nettle:
@@ -71,26 +63,8 @@ enum Library: String, CaseIterable {
             return "0.17.4"
         case .libsmbclient:
             return "4.15.13-2512"
-        case .libdav1d:    // AV1 decoding
-            return "1.5.2-xcode"
-        case .lcms2:
-            return "2.17.0"
         case .libplacebo:
-            return "7.351.0-2512"
-        case .libdovi:
-            return "3.3.2"
-        case .vulkan:
-            return "1.4.1"
-        case .libshaderc:  // compiling GLSL (OpenGL Shading Language) shaders into SPIR-V (Standard Portable Intermediate Representation - Vulkan) code
-            return "2025.5.0"
-        case .libuchardet:
-            return "0.0.8-xcode"
-        case .libbluray:
-            return "1.4.0"
-        case .libluajit:
-            return "2.1.0-xcode"
-        case .libuavs3d:
-            return "1.2.1-xcode"
+            return "v7.351.0"
         }
     }
 
@@ -100,8 +74,8 @@ enum Library: String, CaseIterable {
             return "https://github.com/mpv-player/mpv"
         case .FFmpeg:
             return "https://github.com/FFmpeg/FFmpeg"
-        case .openssl:
-            return "https://github.com/mpvkit/openssl-build/releases/download/\(self.version)/openssl-all.zip"
+        case .libplacebo:
+            return "https://github.com/haasn/libplacebo"
         case .gnutls:
             return "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gnutls-all.zip"
         case .nettle:
@@ -120,26 +94,6 @@ enum Library: String, CaseIterable {
             return "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/libharfbuzz-all.zip"
         case .libsmbclient:
             return "https://github.com/mpvkit/libsmbclient-build/releases/download/\(self.version)/libsmbclient-all.zip"
-        case .lcms2:
-            return "https://github.com/mpvkit/lcms2-build/releases/download/\(self.version)/lcms2-all.zip"
-        case .libplacebo:
-            return "https://github.com/mpvkit/libplacebo-build/releases/download/\(self.version)/libplacebo-all.zip"
-        case .libdav1d:
-            return "https://github.com/mpvkit/libdav1d-build/releases/download/\(self.version)/libdav1d-all.zip"
-        case .libdovi:
-            return "https://github.com/mpvkit/libdovi-build/releases/download/\(self.version)/libdovi-all.zip"
-        case .vulkan:
-            return "https://github.com/mpvkit/moltenvk-build/releases/download/\(self.version)/MoltenVK-all.zip"
-        case .libshaderc:
-            return "https://github.com/mpvkit/libshaderc-build/releases/download/\(self.version)/libshaderc-all.zip"
-        case .libuchardet:
-            return "https://github.com/mpvkit/libuchardet-build/releases/download/\(self.version)/libuchardet-all.zip"
-        case .libbluray:
-            return "https://github.com/mpvkit/libbluray-build/releases/download/\(self.version)/libbluray-all.zip"
-        case .libluajit:
-            return "https://github.com/mpvkit/libluajit-build/releases/download/\(self.version)/libluajit-all.zip"
-        case .libuavs3d:
-            return "https://github.com/mpvkit/libuavs3d-build/releases/download/\(self.version)/libuavs3d-all.zip"
         }
     }
 
@@ -159,11 +113,6 @@ enum Library: String, CaseIterable {
                 .target(
                     name: "Libavcodec",
                     url: "https://github.com/mpvkit/MPVKit/releases/download/\(BaseBuild.options.releaseVersion)/Libavcodec.xcframework.zip",
-                    checksum: ""
-                ),
-                .target(
-                    name: "Libavdevice",
-                    url: "https://github.com/mpvkit/MPVKit/releases/download/\(BaseBuild.options.releaseVersion)/Libavdevice.xcframework.zip",
                     checksum: ""
                 ),
                 .target(
@@ -190,19 +139,6 @@ enum Library: String, CaseIterable {
                     name: "Libswscale",
                     url: "https://github.com/mpvkit/MPVKit/releases/download/\(BaseBuild.options.releaseVersion)/Libswscale.xcframework.zip",
                     checksum: ""
-                ),
-            ]
-        case .openssl:
-            return  [
-                .target(
-                    name: "Libcrypto",
-                    url: "https://github.com/mpvkit/openssl-build/releases/download/\(self.version)/Libcrypto.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/openssl-build/releases/download/\(self.version)/Libcrypto.xcframework.checksum.txt"
-                ),
-                .target(
-                    name: "Libssl",
-                    url: "https://github.com/mpvkit/openssl-build/releases/download/\(self.version)/Libssl.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/openssl-build/releases/download/\(self.version)/Libssl.xcframework.checksum.txt"
                 ),
             ]
         case .gnutls:
@@ -282,84 +218,12 @@ enum Library: String, CaseIterable {
                     checksum: "https://github.com/mpvkit/libsmbclient-build/releases/download/\(self.version)/Libsmbclient.xcframework.checksum.txt"
                 ),
             ]
-        case .lcms2:
-            return  [
-                .target(
-                    name: "lcms2",
-                    url: "https://github.com/mpvkit/lcms2-build/releases/download/\(self.version)/lcms2.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/lcms2-build/releases/download/\(self.version)/lcms2.xcframework.checksum.txt"
-                ),
-            ]
         case .libplacebo:
             return  [
                 .target(
                     name: "Libplacebo",
-                    url: "https://github.com/mpvkit/libplacebo-build/releases/download/\(self.version)/Libplacebo.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libplacebo-build/releases/download/\(self.version)/Libplacebo.xcframework.checksum.txt"
-                ),
-            ]
-        case .libdav1d:
-            return  [
-                .target(
-                    name: "Libdav1d",
-                    url: "https://github.com/mpvkit/libdav1d-build/releases/download/\(self.version)/Libdav1d.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libdav1d-build/releases/download/\(self.version)/Libdav1d.xcframework.checksum.txt"
-                ),
-            ]
-        case .libdovi:
-            return  [
-                .target(
-                    name: "Libdovi",
-                    url: "https://github.com/mpvkit/libdovi-build/releases/download/\(self.version)/Libdovi.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libdovi-build/releases/download/\(self.version)/Libdovi.xcframework.checksum.txt"
-                ),
-            ]
-        case .vulkan:
-            return  [
-                .target(
-                    name: "MoltenVK",
-                    url: "https://github.com/mpvkit/moltenvk-build/releases/download/\(self.version)/MoltenVK.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/moltenvk-build/releases/download/\(self.version)/MoltenVK.xcframework.checksum.txt"
-                ),
-            ]
-        case .libshaderc:
-            return  [
-                .target(
-                    name: "Libshaderc_combined",
-                    url: "https://github.com/mpvkit/libshaderc-build/releases/download/\(self.version)/Libshaderc_combined.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libshaderc-build/releases/download/\(self.version)/Libshaderc_combined.xcframework.checksum.txt"
-                ),
-            ]
-        case .libuchardet:
-            return  [
-                .target(
-                    name: "Libuchardet",
-                    url: "https://github.com/mpvkit/libuchardet-build/releases/download/\(self.version)/Libuchardet.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libuchardet-build/releases/download/\(self.version)/Libuchardet.xcframework.checksum.txt"
-                ),
-            ]
-        case .libbluray:
-            return [
-                .target(
-                    name: "Libbluray",
-                    url: "https://github.com/mpvkit/libbluray-build/releases/download/\(self.version)/Libbluray.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libbluray-build/releases/download/\(self.version)/Libbluray.xcframework.checksum.txt"
-                ),
-            ]
-        case .libluajit:
-            return  [
-                .target(
-                    name: "Libluajit",
-                    url: "https://github.com/mpvkit/libluajit-build/releases/download/\(self.version)/Libluajit.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libluajit-build/releases/download/\(self.version)/Libluajit.xcframework.checksum.txt"
-                ),
-            ]
-        case .libuavs3d:
-            return  [
-                .target(
-                    name: "Libuavs3d",
-                    url: "https://github.com/mpvkit/libuavs3d-build/releases/download/\(self.version)/Libuavs3d.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libuavs3d-build/releases/download/\(self.version)/Libuavs3d.xcframework.checksum.txt"
+                    url: "https://github.com/mpvkit/MPVKit/releases/download/\(BaseBuild.options.releaseVersion)/Libplacebo.xcframework.zip",
+                    checksum: ""
                 ),
             ]
         }
@@ -384,13 +248,26 @@ private class BuildMPV: BaseBuild {
     override func arguments(platform: PlatformType, arch: ArchType) -> [String] {
         var array = [
             "-Dlibmpv=true",
-            "-Dgl=enabled",
-            "-Dplain-gl=enabled",
+            "-Dcplayer=false",
             "-Diconv=enabled",
-            "-Duchardet=enabled",
-            "-Dvulkan=enabled",
-            "-Dmoltenvk=enabled",  // from patch option
 
+            // Audio-only: disable all video, GPU, subtitle-extra, and scripting features
+            "-Dgl=disabled",
+            "-Dplain-gl=disabled",
+            "-Dgl-cocoa=disabled",
+            "-Dios-gl=disabled",
+            "-Dvulkan=disabled",
+            "-Dmoltenvk=disabled",  // from patch option
+            "-Dvideotoolbox-gl=disabled",
+            "-Dvideotoolbox-pl=disabled",
+            "-Davfoundation=disabled",
+            "-Dcocoa=disabled",
+            "-Dswift-build=disabled",
+            "-Dlcms2=disabled",
+            "-Dlibbluray=disabled",
+            "-Duchardet=disabled",
+            "-Dlibavdevice=disabled",
+            "-Dlua=disabled",
             "-Djavascript=disabled",
             "-Dzimg=disabled",
             "-Djpeg=disabled",
@@ -402,39 +279,12 @@ private class BuildMPV: BaseBuild {
         } else {
             array.append("-Dgpl=false")
         }
-        let blurayLibPath = URL.currentDirectory + [Library.libbluray.rawValue, platform.rawValue, "thin", arch.rawValue]
-        if FileManager.default.fileExists(atPath: blurayLibPath.path) {
-            array.append("-Dlibbluray=enabled")
-        } else {
-            array.append("-Dlibbluray=disabled")
-        }
-        if !(platform == .macos && arch.executable) {
-            array.append("-Dcplayer=false")
-        }
         if platform == .macos {
-            array.append("-Dswift-flags=-sdk \(platform.isysroot) -target \(platform.deploymentTarget(arch))")
-            array.append("-Dcocoa=enabled")
             array.append("-Dcoreaudio=enabled")
-            array.append("-Davfoundation=enabled")
-            array.append("-Dgl-cocoa=enabled")
-            array.append("-Dvideotoolbox-gl=enabled")
-            array.append("-Dvideotoolbox-pl=enabled")
-            array.append("-Dlua=luajit")  // macos show video stats need enable 
+            array.append("-Daudiounit=disabled")
         } else {
-            array.append("-Dvideotoolbox-gl=disabled")
-            array.append("-Dvideotoolbox-pl=enabled")
-            array.append("-Dswift-build=disabled")
             array.append("-Daudiounit=enabled")
-            array.append("-Davfoundation=disabled")
-            array.append("-Dlua=disabled")
-            if platform == .maccatalyst {
-                array.append("-Dcocoa=disabled")
-                array.append("-Dcoreaudio=disabled")
-            } else if platform == .xros || platform == .xrsimulator {
-                array.append("-Dios-gl=disabled")
-            } else {
-                array.append("-Dios-gl=enabled")
-            }
+            array.append("-Dcoreaudio=disabled")
         }
         return array
     }
@@ -453,19 +303,10 @@ private class BuildFFMPEG: BaseBuild {
         if Utility.shell("which nasm") == nil {
             Utility.shell("brew install nasm")
         }
-        if Utility.shell("which sdl2-config") == nil {
-            Utility.shell("brew install sdl2")
-        }
 
         let lldbFile = URL.currentDirectory + "LLDBInitFile"
         try? FileManager.default.removeItem(at: lldbFile)
         FileManager.default.createFile(atPath: lldbFile.path, contents: nil, attributes: nil)
-        let path = directoryURL + "libavcodec/videotoolbox.c"
-        if let data = FileManager.default.contents(atPath: path.path), var str = String(data: data, encoding: .utf8) {
-            str = str.replacingOccurrences(of: "kCVPixelBufferOpenGLESCompatibilityKey", with: "kCVPixelBufferMetalCompatibilityKey")
-            str = str.replacingOccurrences(of: "kCVPixelBufferIOSurfaceOpenGLTextureCompatibilityKey", with: "kCVPixelBufferMetalCompatibilityKey")
-            try? str.write(toFile: path.path, atomically: true, encoding: .utf8)
-        }
     }
 
     override func flagsDependencelibrarys() -> [Library] {
@@ -594,12 +435,7 @@ private class BuildFFMPEG: BaseBuild {
             arguments.append("--enable-neon")
             arguments.append("--enable-asm")
         }
-        if platform == .macos, arch.executable {
-            arguments.append("--enable-ffplay")
-            arguments.append("--enable-sdl2")
-        } else {
-            arguments.append("--disable-programs")
-        }
+        arguments.append("--disable-programs")
         //        if platform == .isimulator || platform == .tvsimulator {
         //            arguments.append("--assert-level=1")
         //        }
@@ -635,99 +471,62 @@ private class BuildFFMPEG: BaseBuild {
         // Configuration options:
         "--disable-armv5te", "--disable-armv6", "--disable-armv6t2",
         "--disable-bzlib", "--disable-gray", "--disable-iconv", "--disable-linux-perf",
-        "--disable-shared", "--disable-small", "--disable-symver", "--disable-xlib",
-        "--enable-cross-compile", "--enable-libxml2", "--enable-nonfree",
+        "--disable-shared", "--enable-small", "--disable-symver", "--disable-xlib",
+        "--disable-libxml2", "--disable-sdl2",
+        "--enable-cross-compile", "--enable-nonfree",
         "--enable-optimizations", "--enable-pic", "--enable-runtime-cpudetect", "--enable-static", "--enable-thumb", "--enable-version3",
         "--pkg-config-flags=--static",
         // Documentation options:
         "--disable-doc", "--disable-htmlpages", "--disable-manpages", "--disable-podpages", "--disable-txtpages",
         // Component options:
         "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-network", "--enable-swresample", "--enable-swscale",
-        "--disable-devices", "--disable-outdevs", "--disable-indevs",
-        // ,"--disable-pthreads"
-        // ,"--disable-w32threads"
-        // ,"--disable-os2threads"
-        // ,"--disable-dct"
-        // ,"--disable-dwt"
-        // ,"--disable-lsp"
-        // ,"--disable-lzo"
-        // ,"--disable-mdct"
-        // ,"--disable-rdft"
-        // ,"--disable-fft"
-        // Hardware accelerators:
+        "--disable-avdevice", "--disable-devices", "--disable-outdevs", "--disable-indevs",
+        // Hardware accelerators (video-only, disabled):
+        "--disable-hwaccels", "--disable-videotoolbox",
         "--disable-d3d11va", "--disable-d3d12va", "--disable-dxva2", "--disable-vaapi", "--disable-vdpau",
         // Individual component options:
-        // ,"--disable-everything"
-        // ./configure --list-muxers
         "--disable-muxers",
-        // "--enable-muxer=flac", "--enable-muxer=dash", "--enable-muxer=hevc",
-        // "--enable-muxer=m4v", "--enable-muxer=matroska", "--enable-muxer=mov", "--enable-muxer=mp4",
-        // "--enable-muxer=mpegts", "--enable-muxer=webm*",
-        // ./configure --list-encoders
         "--disable-encoders",
-        // "--enable-encoder=aac", "--enable-encoder=alac", "--enable-encoder=flac", "--enable-encoder=pcm*",
-        // "--enable-encoder=movtext", "--enable-encoder=mpeg4", "--enable-encoder=h264_videotoolbox",
-        // "--enable-encoder=hevc_videotoolbox", "--enable-encoder=prores", "--enable-encoder=prores_videotoolbox",
         // ./configure --list-protocols
-        "--enable-protocols",
-        "--disable-protocol=hls",
-        "--disable-protocol=pipe",
-        "--disable-protocol=rtmp*",
-        "--disable-protocol=rtmp",
-        "--disable-protocol=rtmpt",
-        "--disable-protocol=rtp",
-        "--disable-protocol=udp",
-        "--disable-protocol=mmsh",
-        "--disable-protocol=mmst",
-        // ./configure --list-demuxers
-        // 用所有的demuxers的话，那avformat就会达到8MB了，指定的话，那就只要4MB。
+        "--disable-protocols",
+        "--enable-protocol=async", "--enable-protocol=cache", "--enable-protocol=concat", "--enable-protocol=concatf",
+        "--enable-protocol=crypto", "--enable-protocol=data", "--enable-protocol=fd", "--enable-protocol=file",
+        "--enable-protocol=http", "--enable-protocol=httpproxy", "--enable-protocol=https",
+        "--enable-protocol=subfile", "--enable-protocol=tcp", "--enable-protocol=tls",
+        // ./configure --list-demuxers (audio containers only)
         "--disable-demuxers",
         "--enable-demuxer=aac", "--enable-demuxer=ac3", "--enable-demuxer=aiff", "--enable-demuxer=amr",
-        "--enable-demuxer=ape", "--enable-demuxer=asf", "--enable-demuxer=ass",
+        "--enable-demuxer=ape", "--enable-demuxer=asf",
         "--enable-demuxer=caf",
         "--enable-demuxer=eac3",
         "--enable-demuxer=flac", "--enable-demuxer=loas",
-        // matroska=mkv,mka,mks,mk3d
-        "--enable-demuxer=matroska", "--enable-demuxer=mov", "--enable-demuxer=mp3", "--enable-demuxer=mpeg*",
+        // matroska=mka/webm
+        "--enable-demuxer=matroska", "--enable-demuxer=mov", "--enable-demuxer=mp3",
         "--enable-demuxer=ogg",
-        "--enable-demuxer=srt",
-        "--enable-demuxer=vc1", "--enable-demuxer=wav",
+        "--enable-demuxer=wav",
         "--enable-demuxer=dsf", "--enable-demuxer=dff", "--enable-demuxer=iff", "--enable-demuxer=dts",
-        // ./configure --list-bsfs
-        "--enable-bsfs",
-        // ./configure --list-decoders
-        // 用所有的decoders的话，那avcodec就会达到40MB了，指定的话，那就只要20MB。
+        // ./configure --list-parsers (audio parsers only; disabling video parsers avoids compiling h264/hevc/vp9/av1 DSP)
+        "--disable-parsers",
+        "--enable-parser=aac", "--enable-parser=aac_latm", "--enable-parser=ac3", "--enable-parser=amr",
+        "--enable-parser=cook", "--enable-parser=dca", "--enable-parser=dolby_e", "--enable-parser=flac",
+        "--enable-parser=mlp", "--enable-parser=mpegaudio", "--enable-parser=opus", "--enable-parser=vorbis",
+        // ./configure --list-bsfs (audio bsfs only; disabling video bsfs avoids compiling cbs_h2645/cbs_av1)
+        "--disable-bsfs",
+        "--enable-bsf=aac_adtstoasc", "--enable-bsf=chomp", "--enable-bsf=dca_core", "--enable-bsf=dump_extradata",
+        "--enable-bsf=eac3_core", "--enable-bsf=extract_extradata", "--enable-bsf=null",
+        "--enable-bsf=opus_metadata", "--enable-bsf=pcm_rechunk", "--enable-bsf=remove_extradata",
+        "--enable-bsf=truehd_core",
+        // ./configure --list-decoders (audio decoders only)
         "--disable-decoders",
-        // 视频
-        // "--enable-decoder=av1", "--enable-decoder=dca", "--enable-decoder=dxv",
-        // "--enable-decoder=ffv1", "--enable-decoder=ffvhuff", "--enable-decoder=flv",
-        // "--enable-decoder=h263", "--enable-decoder=h263i", "--enable-decoder=h263p", "--enable-decoder=h264",
-        // "--enable-decoder=hap", "--enable-decoder=hevc", "--enable-decoder=huffyuv",
-        // "--enable-decoder=indeo5",
-        // "--enable-decoder=mjpeg", "--enable-decoder=mjpegb", "--enable-decoder=mpeg*", "--enable-decoder=mts2",
-        // "--enable-decoder=prores",
-        // "--enable-decoder=mpeg4", "--enable-decoder=mpegvideo",
-        // "--enable-decoder=rv10", "--enable-decoder=rv20", "--enable-decoder=rv30", "--enable-decoder=rv40",
-        // "--enable-decoder=snow", "--enable-decoder=svq3",
-        // "--enable-decoder=tscc", "--enable-decoder=txd",
-        // "--enable-decoder=wmv1", "--enable-decoder=wmv2", "--enable-decoder=wmv3",
-        // "--enable-decoder=vc1", "--enable-decoder=vp6", "--enable-decoder=vp6a", "--enable-decoder=vp6f",
-        // "--enable-decoder=vp7", "--enable-decoder=vp8", "--enable-decoder=vp9",
-        // 音频
         "--enable-decoder=aac*", "--enable-decoder=ac3*", "--enable-decoder=adpcm*", "--enable-decoder=alac*",
         "--enable-decoder=amr*", "--enable-decoder=ape", "--enable-decoder=cook",
         "--enable-decoder=dca", "--enable-decoder=dolby_e", "--enable-decoder=eac3*", "--enable-decoder=flac",
         "--enable-decoder=mp1*", "--enable-decoder=mp2*", "--enable-decoder=mp3*", "--enable-decoder=opus",
         "--enable-decoder=pcm*", "--enable-decoder=sonic",
         "--enable-decoder=truehd", "--enable-decoder=tta", "--enable-decoder=vorbis", "--enable-decoder=wma*",
-        "--enable-decoder=dsd*", "--enable-decoder=dca_ma", "--enable-decoder=dst",
-        // 字幕
-        // "--enable-decoder=ass", "--enable-decoder=ccaption", "--enable-decoder=dvbsub", "--enable-decoder=dvdsub",
-        // "--enable-decoder=mpl2", "--enable-decoder=movtext",
-        // "--enable-decoder=pgssub", "--enable-decoder=srt", "--enable-decoder=ssa", "--enable-decoder=subrip",
-        // "--enable-decoder=xsub", "--enable-decoder=webvtt",
+        "--enable-decoder=dsd*", "--enable-decoder=dst",
 
-        // ./configure --list-filters
+        // ./configure --list-filters (audio filters only)
         "--disable-filters",
         "--enable-filter=aformat", "--enable-filter=amix", "--enable-filter=anull", "--enable-filter=aresample",
         "--enable-filter=areverse", "--enable-filter=asetrate", "--enable-filter=atempo", "--enable-filter=atrim",
@@ -740,34 +539,28 @@ private class BuildFFMPEG: BaseBuild {
 
 
 
-private class BuildBluray: ZipBaseBuild {
-    init() {
-        super.init(library: .libbluray)
-    }
-}
-
-private class BuildUchardet: ZipBaseBuild {
-    init() {
-        super.init(library: .libuchardet)
-    }
-}
-
-private class BuildLuaJIT: ZipBaseBuild {
-    init() {
-        super.init(library: .libluajit)
-    }
-}
-
-
-private class BuildPlacebo: ZipBaseBuild {
+private class BuildPlacebo: BaseBuild {
     init() {
         super.init(library: .libplacebo)
     }
-}
 
-private class BuildOpenSSL: ZipBaseBuild {
-    init() {
-        super.init(library: .openssl)
+    override func arguments(platform: PlatformType, arch: ArchType) -> [String] {
+        [
+            "-Dvulkan=disabled",
+            "-Dopengl=disabled",
+            "-Dd3d11=disabled",
+            "-Dshaderc=disabled",
+            "-Dglslang=disabled",
+            "-Dlcms=disabled",
+            "-Ddovi=disabled",
+            "-Dlibdovi=disabled",
+            "-Dxxhash=disabled",
+            "-Dunwind=disabled",
+            "-Ddemos=false",
+            "-Dtests=false",
+            "-Dbench=false",
+            "-Dfuzz=false",
+        ]
     }
 }
 
@@ -819,92 +612,8 @@ private class BuildHarfbuzz: ZipBaseBuild {
     }
 }
 
-
 private class BuildSmbclient: ZipBaseBuild {
     init() {
         super.init(library: .libsmbclient)
-    }
-
-}
-
-private class BuildDav1d: ZipBaseBuild {
-    init() {
-        super.init(library: .libdav1d)
-    }
-
-    override func buildALL() throws {
-        try super.buildALL()
-
-        // // TODO: maccatalyst平台会导致ffmpeg编译失败，暂时删除忽略
-        // if platform == .maccatalyst {
-        //     return
-        // }
-    }
-}
-
-private class BuildLittleCms: ZipBaseBuild {
-    init() {
-        super.init(library: .lcms2)
-    }
-}
-
-private class BuildUavs3d: ZipBaseBuild {
-    init() throws {
-        super.init(library: .libuavs3d)
-    }
-}
-
-private class BuildDovi: ZipBaseBuild {
-    init() throws {
-        super.init(library: .libdovi)
-    }
-}
-
-private class BuildShaderc: ZipBaseBuild {
-    init() throws {
-        super.init(library: .libshaderc)
-    }
-}
-
-
-private class BuildVulkan: ZipBaseBuild {
-    init() {
-        super.init(library: .vulkan)
-    }
-
-    override func buildALL() throws {
-        try super.beforeBuild()
-
-        try? FileManager.default.removeItem(at: URL.currentDirectory + library.rawValue)
-        try? FileManager.default.removeItem(at: directoryURL.appendingPathExtension("log"))
-        try? FileManager.default.createDirectory(atPath: (URL.currentDirectory + library.rawValue).path, withIntermediateDirectories: true, attributes: nil)
-        for platform in BaseBuild.platforms {
-            for arch in architectures(platform) {
-                // restore lib
-                let srcThinLibPath = directoryURL + ["lib", "MoltenVK.xcframework", platform.frameworkName]
-                let destThinPath = thinDir(platform: platform, arch: arch)
-                let destThinLibPath = destThinPath + ["lib"]
-                try? FileManager.default.createDirectory(atPath: destThinPath.path, withIntermediateDirectories: true, attributes: nil)
-                try? FileManager.default.copyItem(at: srcThinLibPath, to: destThinLibPath)
-
-                // restore include
-                let srcIncludePath = directoryURL + ["include"]
-                let destIncludePath = destThinPath + ["include"]
-                try? FileManager.default.copyItem(at: srcIncludePath, to: destIncludePath)
-
-                // restore pkgconfig
-                let srcPkgConfigPath = directoryURL + ["pkgconfig-example", platform.rawValue, arch.rawValue]
-                let destPkgConfigPath = destThinPath + ["lib", "pkgconfig"]
-                try? FileManager.default.copyItem(at: srcPkgConfigPath, to: destPkgConfigPath)
-                Utility.listAllFiles(in: destPkgConfigPath).forEach { file in
-                    if let data = FileManager.default.contents(atPath: file.path), var str = String(data: data, encoding: .utf8) {
-                        str = str.replacingOccurrences(of: "/path/to/workdir", with: URL.currentDirectory.path)
-                        try! str.write(toFile: file.path, atomically: true, encoding: .utf8)
-                    }
-                }
-            }
-        }
-
-        try super.afterBuild()
     }
 }
