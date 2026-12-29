@@ -4,17 +4,8 @@ do {
     let options = try ArgumentOptions.parse(CommandLine.arguments)
     try Build.performCommand(options)
 
-    // SSL (FFmpeg uses gnutls; openssl is unused)
-    try BuildGmp().buildALL()
-    try BuildNettle().buildALL()
-    try BuildGnutls().buildALL()
-
-    // libass (required by mpv meson.build)
-    try BuildUnibreak().buildALL()
-    try BuildFreetype().buildALL()
-    try BuildFribidi().buildALL()
-    try BuildHarfbuzz().buildALL()
-    try BuildASS().buildALL()
+    // SSL (FFmpeg uses mbedTLS instead of GnuTLS/Nettle/GMP for smaller binary size)
+    try BuildMbedtls().buildALL()
 
     // libsmbclient (GPL only; skip downloading 30MB zip in LGPL builds)
     if BaseBuild.options.enableGPL {
@@ -38,29 +29,15 @@ do {
 
 
 enum Library: String, CaseIterable {
-    case libmpv, FFmpeg, libunibreak, libfreetype, libfribidi, libharfbuzz, libass, libsmbclient, libplacebo, gmp, nettle, gnutls
+    case libmpv, FFmpeg, libsmbclient, libplacebo, mbedtls
     var version: String {
         switch self {
         case .libmpv:
             return "v0.42.0"
         case .FFmpeg:
             return "n9.1"
-        case .gnutls:
-            return "3.8.11"
-        case .nettle:
-            return "3.8.11"
-        case .gmp:
-            return "3.8.11"
-        case .libass:
-            return "0.17.5"
-        case .libunibreak:
-            return "0.17.5"
-        case .libfreetype:
-            return "0.17.5"
-        case .libfribidi:
-            return "0.17.5"
-        case .libharfbuzz:
-            return "0.17.5"
+        case .mbedtls:
+            return "3.6.8"
         case .libsmbclient:
             return "4.15.13-2512"
         case .libplacebo:
@@ -76,22 +53,8 @@ enum Library: String, CaseIterable {
             return "https://github.com/FFmpeg/FFmpeg"
         case .libplacebo:
             return "https://github.com/haasn/libplacebo"
-        case .gnutls:
-            return "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gnutls-all.zip"
-        case .nettle:
-            return "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/nettle-all.zip"
-        case .gmp:
-            return "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gmp-all.zip"
-        case .libass:
-            return "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/libass-all.zip"
-        case .libunibreak:
-            return "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/libunibreak-all.zip"
-        case .libfreetype:
-            return "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/libfreetype-all.zip"
-        case .libfribidi:
-            return "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/libfribidi-all.zip"
-        case .libharfbuzz:
-            return "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/libharfbuzz-all.zip"
+        case .mbedtls:
+            return "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-\(self.version)/mbedtls-\(self.version).tar.bz2"
         case .libsmbclient:
             return "https://github.com/mpvkit/libsmbclient-build/releases/download/\(self.version)/libsmbclient-all.zip"
         }
@@ -141,73 +104,12 @@ enum Library: String, CaseIterable {
                     checksum: ""
                 ),
             ]
-        case .gnutls:
-            return  [
+        case .mbedtls:
+            return [
                 .target(
-                    name: "gnutls",
-                    url: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gnutls.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gnutls.xcframework.checksum.txt"
-                ),
-            ]
-        case .nettle:
-            return  [
-                .target(
-                    name: "nettle",
-                    url: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/nettle.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/nettle.xcframework.checksum.txt"
-                ),
-                .target(
-                    name: "hogweed",
-                    url: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/hogweed.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/hogweed.xcframework.checksum.txt"
-                ),
-            ]
-        case .gmp:
-            return  [
-                .target(
-                    name: "gmp",
-                    url: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gmp.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/gnutls-build/releases/download/\(self.version)/gmp.xcframework.checksum.txt"
-                ),
-            ]
-        case .libass:
-            return  [
-                .target(
-                    name: "Libass",
-                    url: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libass.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libass.xcframework.checksum.txt"
-                ),
-            ]
-        case .libunibreak:
-            return  [
-                .target(
-                    name: "Libunibreak",
-                    url: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libunibreak.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libunibreak.xcframework.checksum.txt"
-                ),
-            ]
-        case .libfreetype:
-            return  [
-                .target(
-                    name: "Libfreetype",
-                    url: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libfreetype.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libfreetype.xcframework.checksum.txt"
-                ),
-            ]
-        case .libfribidi:
-            return  [
-                .target(
-                    name: "Libfribidi",
-                    url: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libfribidi.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libfribidi.xcframework.checksum.txt"
-                ),
-            ]
-        case .libharfbuzz:
-            return  [
-                .target(
-                    name: "Libharfbuzz",
-                    url: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libharfbuzz.xcframework.zip",
-                    checksum: "https://github.com/mpvkit/libass-build/releases/download/\(self.version)/Libharfbuzz.xcframework.checksum.txt"
+                    name: "Libmbedtls",
+                    url: "https://github.com/mpvkit/MPVKit/releases/download/\(BaseBuild.options.releaseVersion)/Libmbedtls.xcframework.zip",
+                    checksum: ""
                 ),
             ]
         case .libsmbclient:
@@ -238,9 +140,9 @@ private class BuildMPV: BaseBuild {
 
     override func flagsDependencelibrarys() -> [Library] {
         if BaseBuild.options.enableGPL {
-            return [.gmp, .libsmbclient]
+            return [.libsmbclient]
         } else {
-            return [.gmp]
+            return []
         }
     }
 
@@ -251,7 +153,8 @@ private class BuildMPV: BaseBuild {
             "-Dcplayer=false",
             "-Diconv=enabled",
 
-            // Audio-only: disable all video, GPU, subtitle-extra, and scripting features
+            // Audio-only: disable all video, GPU, subtitle, and scripting features
+            "-Dlibass=disabled",  // from patch option
             "-Dgl=disabled",
             "-Dplain-gl=disabled",
             "-Dgl-cocoa=disabled",
@@ -314,9 +217,9 @@ private class BuildFFMPEG: BaseBuild {
 
     override func flagsDependencelibrarys() -> [Library] {
         if BaseBuild.options.enableGPL {
-            return [.gmp, .nettle, .gnutls, .libsmbclient]
+            return [.mbedtls, .libsmbclient]
         } else {
-            return [.gmp, .nettle, .gnutls]
+            return [.mbedtls]
         }
     }
 
@@ -337,16 +240,8 @@ private class BuildFFMPEG: BaseBuild {
     override func ldFlags(platform: PlatformType, arch: ArchType) -> [String] {
         var ldFlags = super.ldFlags(platform: platform, arch: arch)
 
-        var path = thinDir(library: .nettle, platform: platform, arch: arch)
-        if FileManager.default.fileExists(atPath: path.path) {
-            ldFlags.append("-lhogweed")
-        }
-        path = thinDir(library: .gnutls, platform: platform, arch: arch)
-        if FileManager.default.fileExists(atPath: path.path) {
-            ldFlags.append(contentsOf: ["-framework", "Security", "-framework", "CoreFoundation"])
-        }
         if BaseBuild.options.enableGPL {
-            path = thinDir(library: .libsmbclient, platform: platform, arch: arch)
+            let path = thinDir(library: .libsmbclient, platform: platform, arch: arch)
             if FileManager.default.fileExists(atPath: path.path) {
                 ldFlags.append(contentsOf: ["-lresolv", "-lpthread", "-lz", "-liconv"])
             }
@@ -447,7 +342,7 @@ private class BuildFFMPEG: BaseBuild {
         // disable it to avoid linking the host system libcurl in cross-builds.
         // The existing http/https/ftp protocols remain available.
         arguments.append("--disable-libcurl")
-        var dependencyLibrary = [Library.gmp, .gnutls]
+        var dependencyLibrary = [Library.mbedtls]
         if BaseBuild.options.enableGPL {
             dependencyLibrary += [.libsmbclient]
         }
@@ -572,51 +467,81 @@ private class BuildPlacebo: BaseBuild {
     }
 }
 
-private class BuildGmp: ZipBaseBuild {
+private class BuildMbedtls: BaseBuild {
     init() {
-        super.init(library: .gmp)
+        super.init(library: .mbedtls)
     }
-}
 
-private class BuildNettle: ZipBaseBuild {
-    init() {
-        super.init(library: .nettle)
+    override func beforeBuild() throws {
+        if FileManager.default.fileExists(atPath: directoryURL.path) {
+            return
+        }
+
+        let tarballURL = URL.currentDirectory + "mbedtls-\(library.version).tar.bz2"
+        if !FileManager.default.fileExists(atPath: tarballURL.path) {
+            try Utility.launch(path: "/usr/bin/curl", arguments: ["-L", "-f", "-o", tarballURL.path, library.url])
+        }
+        try Utility.launch(path: "/usr/bin/tar", arguments: ["-xjf", tarballURL.path, "-C", URL.currentDirectory.path])
     }
-}
 
-private class BuildGnutls: ZipBaseBuild {
-    init() {
-        super.init(library: .gnutls)
+    override func frameworks() throws -> [String] {
+        ["libmbedtls"]
     }
-}
 
-private class BuildASS: ZipBaseBuild {
-    init() {
-        super.init(library: .libass)
+    override func cFlags(platform: PlatformType, arch: ArchType) -> [String] {
+        var flags = super.cFlags(platform: platform, arch: arch)
+        if !BaseBuild.options.enableDebug {
+            flags.append("-Oz")
+        }
+        return flags
     }
-}
 
-private class BuildUnibreak: ZipBaseBuild {
-    init() {
-        super.init(library: .libunibreak)
+    override func arguments(platform: PlatformType, arch: ArchType) -> [String] {
+        [
+            "-DCMAKE_BUILD_TYPE=\(BaseBuild.options.enableDebug ? "Debug" : "MinSizeRel")",
+            "-DENABLE_TESTING=OFF",
+            "-DENABLE_PROGRAMS=OFF",
+            "-DUSE_STATIC_MBEDTLS_LIBRARY=ON",
+            "-DUSE_SHARED_MBEDTLS_LIBRARY=OFF",
+            "-DINSTALL_MBEDTLS_HEADERS=ON",
+            "-DMBEDTLS_FATAL_WARNINGS=OFF",
+        ]
     }
-}
 
-private class BuildFreetype: ZipBaseBuild {
-    init() {
-        super.init(library: .libfreetype)
-    }
-}
+    override func build(platform: PlatformType, arch: ArchType) throws {
+        try super.build(platform: platform, arch: arch)
 
-private class BuildFribidi: ZipBaseBuild {
-    init() {
-        super.init(library: .libfribidi)
-    }
-}
+        let prefix = thinDir(platform: platform, arch: arch)
+        let libDir = prefix + "lib"
+        let tlsLib = libDir + "libmbedtls.a"
+        let x509Lib = libDir + "libmbedx509.a"
+        let cryptoLib = libDir + "libmbedcrypto.a"
+        let combinedLib = libDir + "libmbedtls-combined.a"
 
-private class BuildHarfbuzz: ZipBaseBuild {
-    init() {
-        super.init(library: .libharfbuzz)
+        try Utility.launch(path: "/usr/bin/libtool", arguments: [
+            "-static", "-o", combinedLib.path,
+            tlsLib.path, x509Lib.path, cryptoLib.path,
+        ])
+        try? FileManager.default.removeItem(at: tlsLib)
+        try? FileManager.default.removeItem(at: x509Lib)
+        try? FileManager.default.removeItem(at: cryptoLib)
+        try FileManager.default.moveItem(at: combinedLib, to: tlsLib)
+
+        let pkgconfigDir = libDir + "pkgconfig"
+        try FileManager.default.createDirectory(at: pkgconfigDir, withIntermediateDirectories: true)
+        let pcContent = """
+        prefix=\(prefix.path)
+        exec_prefix=${prefix}
+        libdir=${exec_prefix}/lib
+        includedir=${prefix}/include
+
+        Name: mbedTLS
+        Description: Lightweight TLS and cryptographic library
+        Version: \(library.version)
+        Libs: -L${libdir} -lmbedtls
+        Cflags: -I${includedir}
+        """
+        try pcContent.write(to: pkgconfigDir + "mbedtls.pc", atomically: true, encoding: .utf8)
     }
 }
 

@@ -31,15 +31,13 @@ let package = Package(
             name: "_FFmpeg",
             dependencies: [
                 "Libavcodec", "Libavfilter", "Libavformat", "Libavutil", "Libswresample", "Libswscale",
-                "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz", "Libunibreak",
                 "Libplacebo",
-                "gmp", "nettle", "hogweed", "gnutls",
+                "Libmbedtls",
             ],
             path: "Sources/_FFmpeg",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
                 .linkedFramework("CoreFoundation"),
-                .linkedFramework("CoreText"),
                 .linkedFramework("Security"),
                 .linkedLibrary("iconv"),
                 .linkedLibrary("z"),
@@ -61,15 +59,13 @@ let package = Package(
             name: "_FFmpeg-GPL",
             dependencies: [
                 "Libavcodec-GPL", "Libavfilter-GPL", "Libavformat-GPL", "Libavutil-GPL", "Libswresample-GPL", "Libswscale-GPL",
-                "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz", "Libunibreak",
                 "Libplacebo",
-                "Libsmbclient", "gmp", "nettle", "hogweed", "gnutls",
+                "Libsmbclient", "Libmbedtls",
             ],
             path: "Sources/_FFmpeg-GPL",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
                 .linkedFramework("CoreFoundation"),
-                .linkedFramework("CoreText"),
                 .linkedFramework("Security"),
                 .linkedLibrary("iconv"),
                 .linkedLibrary("resolv"),
@@ -116,56 +112,9 @@ let package = Package(
         //AUTO_GENERATE_TARGETS_BEGIN//
 
         .binaryTarget(
-            name: "gmp",
-            url: "https://github.com/mpvkit/gnutls-build/releases/download/3.8.11/gmp.xcframework.zip",
-            checksum: "ad33c7a08f4cdcb9924c8f0e6d9a054dad33d7794b97667bf8b6fb2b236ae585"
-        ),
-
-        .binaryTarget(
-            name: "nettle",
-            url: "https://github.com/mpvkit/gnutls-build/releases/download/3.8.11/nettle.xcframework.zip",
-            checksum: "0fdf3ebf8bd7b8bc8eee837cf27261cb4c52ae520b6576a2f468656aa1691e02"
-        ),
-        .binaryTarget(
-            name: "hogweed",
-            url: "https://github.com/mpvkit/gnutls-build/releases/download/3.8.11/hogweed.xcframework.zip",
-            checksum: "25727c9fa67287fa0a4f4722f88bb8be669b23cd7e837e2d00870eb8a25d3f27"
-        ),
-
-        .binaryTarget(
-            name: "gnutls",
-            url: "https://github.com/mpvkit/gnutls-build/releases/download/3.8.11/gnutls.xcframework.zip",
-            checksum: "3dbec5809339189bf9679e218c6cff387ebf8fb72745927835afc2678f5c9f4d"
-        ),
-
-        .binaryTarget(
-            name: "Libunibreak",
-            url: "https://github.com/mpvkit/libass-build/releases/download/0.17.5/Libunibreak.xcframework.zip",
-            checksum: "940d9833cf4477d0a260d9f2b4066125bc0ff7bbc111ac3c90e774765b77a559"
-        ),
-
-        .binaryTarget(
-            name: "Libfreetype",
-            url: "https://github.com/mpvkit/libass-build/releases/download/0.17.5/Libfreetype.xcframework.zip",
-            checksum: "496ca62488530e14b1e4624d20ee2b237c0bd675cd70c19da578a5768302d02d"
-        ),
-
-        .binaryTarget(
-            name: "Libfribidi",
-            url: "https://github.com/mpvkit/libass-build/releases/download/0.17.5/Libfribidi.xcframework.zip",
-            checksum: "bc15e097b892f2f90424e4a27ba287070cc2f98a74a4da10e6d2481d15cf5ff9"
-        ),
-
-        .binaryTarget(
-            name: "Libharfbuzz",
-            url: "https://github.com/mpvkit/libass-build/releases/download/0.17.5/Libharfbuzz.xcframework.zip",
-            checksum: "aa8e0b9ca0387dac74e3e93c86e34d11982bb013b28022d0e6966a8427a35b2e"
-        ),
-
-        .binaryTarget(
-            name: "Libass",
-            url: "https://github.com/mpvkit/libass-build/releases/download/0.17.5/Libass.xcframework.zip",
-            checksum: "3f4c576d2818ceb4544aa2a20e1f55846511c5e706fd19adc3ea9fd842270498"
+            name: "Libmbedtls",
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libmbedtls.xcframework.zip",
+            checksum: "44d7aa4048eeaf9b7a33f9bbc20b88840f2243ee9f8905e0df61f2989d390aea"
         ),
 
         .binaryTarget(
@@ -176,45 +125,45 @@ let package = Package(
 
         .binaryTarget(
             name: "Libplacebo",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libplacebo.xcframework.zip",
-            checksum: "125bcc136736631f18b406e95d8458e8e8996a034129f18745e59536ddd9db81"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libplacebo.xcframework.zip",
+            checksum: "ec9b197cf111d09d2fabe84e195322284bec6f18cfb2b4f186f5f946f3846e22"
         ),
 
         .binaryTarget(
             name: "Libavcodec",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavcodec.xcframework.zip",
-            checksum: "a451e221efa3fd03f7b319a043c1a093bb1b59edb2edd25d160bc6b58a99116f"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libavcodec.xcframework.zip",
+            checksum: "b29a2e70bd233a6adf24f7f7ffac3848df7c4e3e4300280e6958740e713074cc"
         ),
         .binaryTarget(
             name: "Libavformat",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavformat.xcframework.zip",
-            checksum: "a8d66f7af572e62c9b4b35fcdd32de8e3a2a6087b80539f7c70f1afea3a11b38"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libavformat.xcframework.zip",
+            checksum: "cba8faeca2ea30493cc8f2dd31fbb08ffdfd883fc0f2cca3652962dac602597e"
         ),
         .binaryTarget(
             name: "Libavfilter",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavfilter.xcframework.zip",
-            checksum: "45184bbbcc87145c9925d18e09b6fcf63b6339f16f3504bdf39fdd15b0d075c9"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libavfilter.xcframework.zip",
+            checksum: "6a579792384c0581eb8e0dd0531cfead198ae61d105d7d1c1930876c014874ea"
         ),
         .binaryTarget(
             name: "Libavutil",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavutil.xcframework.zip",
-            checksum: "009c1514be48d37ab08459df683c0a40ccaddb37d226f37c76028711aca0c5b3"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libavutil.xcframework.zip",
+            checksum: "10a203ec8622ebdba41d6800f7ecf75314abb7e8524666a5cffdd72b8333e3b8"
         ),
         .binaryTarget(
             name: "Libswresample",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libswresample.xcframework.zip",
-            checksum: "db363b20fa8d058ca53b3ecbcac1b1ae61322265004db27cc8ce8150672e8910"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libswresample.xcframework.zip",
+            checksum: "75f44099757076a96229e928f2e84f3e874d08b68b384c97d512f819dc6c1a9c"
         ),
         .binaryTarget(
             name: "Libswscale",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libswscale.xcframework.zip",
-            checksum: "328f8b37d7d6a8689a77c042f872a8c618292d4a4edd90b367d56f40c56fba76"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libswscale.xcframework.zip",
+            checksum: "294d877fb1aa5b8bf4b0966b56d1d5b86e6f110e3950706b569ae10c059f720f"
         ),
 
         .binaryTarget(
             name: "Libmpv",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libmpv.xcframework.zip",
-            checksum: "53c6a2121bb969a04c6209afe5c8e24cdf9bbbd299f8d0d8f285beab63dd59f6"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.2/Libmpv.xcframework.zip",
+            checksum: "a67c74e3079335a03c8d3b98d1cd92ec8fd28bf04a768d649eea02857f4b2b50"
         ),
         //AUTO_GENERATE_TARGETS_END//
     ]

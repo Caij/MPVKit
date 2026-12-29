@@ -31,15 +31,13 @@ let package = Package(
             name: "_FFmpeg",
             dependencies: [
                 "Libavcodec", "Libavfilter", "Libavformat", "Libavutil", "Libswresample", "Libswscale",
-                "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz", "Libunibreak",
                 "Libplacebo",
-                "gmp", "nettle", "hogweed", "gnutls",
+                "Libmbedtls",
             ],
             path: "Sources/_FFmpeg",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
                 .linkedFramework("CoreFoundation"),
-                .linkedFramework("CoreText"),
                 .linkedFramework("Security"),
                 .linkedLibrary("iconv"),
                 .linkedLibrary("z"),
@@ -61,15 +59,13 @@ let package = Package(
             name: "_FFmpeg-GPL",
             dependencies: [
                 "Libavcodec-GPL", "Libavfilter-GPL", "Libavformat-GPL", "Libavutil-GPL", "Libswresample-GPL", "Libswscale-GPL",
-                "Libass", "Libfreetype", "Libfribidi", "Libharfbuzz", "Libunibreak",
                 "Libplacebo",
-                "Libsmbclient", "gmp", "nettle", "hogweed", "gnutls",
+                "Libsmbclient", "Libmbedtls",
             ],
             path: "Sources/_FFmpeg-GPL",
             linkerSettings: [
                 .linkedFramework("AudioToolbox"),
                 .linkedFramework("CoreFoundation"),
-                .linkedFramework("CoreText"),
                 .linkedFramework("Security"),
                 .linkedLibrary("iconv"),
                 .linkedLibrary("resolv"),
