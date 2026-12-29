@@ -42,9 +42,9 @@ enum Library: String, CaseIterable {
     var version: String {
         switch self {
         case .libmpv:
-            return "v0.41.0"
+            return "v0.42.0"
         case .FFmpeg:
-            return "n8.0.1"
+            return "n9.1"
         case .gnutls:
             return "3.8.11"
         case .nettle:
@@ -52,19 +52,19 @@ enum Library: String, CaseIterable {
         case .gmp:
             return "3.8.11"
         case .libass:
-            return "0.17.4"
+            return "0.17.5"
         case .libunibreak:
-            return "0.17.4"
+            return "0.17.5"
         case .libfreetype:
-            return "0.17.4"
+            return "0.17.5"
         case .libfribidi:
-            return "0.17.4"
+            return "0.17.5"
         case .libharfbuzz:
-            return "0.17.4"
+            return "0.17.5"
         case .libsmbclient:
             return "4.15.13-2512"
         case .libplacebo:
-            return "v7.351.0"
+            return "v7.387.0"
         }
     }
 
@@ -273,6 +273,9 @@ private class BuildMPV: BaseBuild {
             "-Djpeg=disabled",
             "-Dvapoursynth=disabled",
             "-Drubberband=disabled",
+            // mpv 0.42 libcurl backend (HTTP/2, HTTP/3, connection reuse) is opt-in;
+            // keep the FFmpeg lavf networking path for deterministic cross-builds.
+            "-Dlibcurl=disabled",
         ]
         if BaseBuild.options.enableGPL {
             array.append("-Dgpl=true")
@@ -381,7 +384,8 @@ private class BuildFFMPEG: BaseBuild {
         try FileManager.default.copyItem(at: buildURL + "config.h", to: prefix + "include/libavcodec/config.h")
         try FileManager.default.copyItem(at: buildURL + "config.h", to: prefix + "include/libavformat/config.h")
         try FileManager.default.copyItem(at: buildURL + "src/libavutil/getenv_utf8.h", to: prefix + "include/libavutil/getenv_utf8.h")
-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/libm.h", to: prefix + "include/libavutil/libm.h")
+        // libavutil/libm.h was removed in FFmpeg n9.1 (it only wrapped
+        // math.h/mathematics.h; internal.h now includes them directly).
         try FileManager.default.copyItem(at: buildURL + "src/libavutil/thread.h", to: prefix + "include/libavutil/thread.h")
         try FileManager.default.copyItem(at: buildURL + "src/libavutil/intmath.h", to: prefix + "include/libavutil/intmath.h")
         try FileManager.default.copyItem(at: buildURL + "src/libavutil/mem_internal.h", to: prefix + "include/libavutil/mem_internal.h")
@@ -439,6 +443,10 @@ private class BuildFFMPEG: BaseBuild {
         //        if platform == .isimulator || platform == .tvsimulator {
         //            arguments.append("--assert-level=1")
         //        }
+        // FFmpeg n9.1 autodetects libcurl (EXTERNAL_AUTODETECT_LIBRARY_LIST);
+        // disable it to avoid linking the host system libcurl in cross-builds.
+        // The existing http/https/ftp protocols remain available.
+        arguments.append("--disable-libcurl")
         var dependencyLibrary = [Library.gmp, .gnutls]
         if BaseBuild.options.enableGPL {
             dependencyLibrary += [.libsmbclient]
@@ -461,7 +469,7 @@ private class BuildFFMPEG: BaseBuild {
         if framework == "Libavcodec" {
             return ["xvmc", "vdpau", "qsv", "dxva2", "d3d11va", "d3d12va"]
         } else if framework == "Libavutil" {
-            return ["hwcontext_vulkan", "hwcontext_vdpau", "hwcontext_vaapi", "hwcontext_qsv", "hwcontext_opencl", "hwcontext_dxva2", "hwcontext_d3d11va", "hwcontext_d3d12va", "hwcontext_cuda"]
+            return ["hwcontext_vulkan", "hwcontext_vdpau", "hwcontext_vaapi", "hwcontext_qsv", "hwcontext_opencl", "hwcontext_dxva2", "hwcontext_d3d11va", "hwcontext_d3d12va", "hwcontext_cuda", "hwcontext_amf"]
         } else {
             return super.frameworkExcludeHeaders(framework)
         }
@@ -473,7 +481,7 @@ private class BuildFFMPEG: BaseBuild {
         "--disable-bzlib", "--disable-gray", "--disable-iconv", "--disable-linux-perf",
         "--disable-shared", "--enable-small", "--disable-symver", "--disable-xlib",
         "--disable-libxml2", "--disable-sdl2",
-        "--enable-cross-compile", "--enable-nonfree",
+        "--enable-cross-compile",
         "--enable-optimizations", "--enable-pic", "--enable-runtime-cpudetect", "--enable-static", "--enable-thumb", "--enable-version3",
         "--pkg-config-flags=--static",
         // Documentation options:
@@ -483,7 +491,7 @@ private class BuildFFMPEG: BaseBuild {
         "--disable-avdevice", "--disable-devices", "--disable-outdevs", "--disable-indevs",
         // Hardware accelerators (video-only, disabled):
         "--disable-hwaccels", "--disable-videotoolbox",
-        "--disable-d3d11va", "--disable-d3d12va", "--disable-dxva2", "--disable-vaapi", "--disable-vdpau",
+        "--disable-amf", "--disable-d3d11va", "--disable-d3d12va", "--disable-dxva2", "--disable-vaapi", "--disable-vdpau",
         // Individual component options:
         "--disable-muxers",
         "--disable-encoders",
@@ -522,7 +530,7 @@ private class BuildFFMPEG: BaseBuild {
         "--enable-decoder=amr*", "--enable-decoder=ape", "--enable-decoder=cook",
         "--enable-decoder=dca", "--enable-decoder=dolby_e", "--enable-decoder=eac3*", "--enable-decoder=flac",
         "--enable-decoder=mp1*", "--enable-decoder=mp2*", "--enable-decoder=mp3*", "--enable-decoder=opus",
-        "--enable-decoder=pcm*", "--enable-decoder=sonic",
+        "--enable-decoder=pcm*",
         "--enable-decoder=truehd", "--enable-decoder=tta", "--enable-decoder=vorbis", "--enable-decoder=wma*",
         "--enable-decoder=dsd*", "--enable-decoder=dst",
 
