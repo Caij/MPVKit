@@ -1,0 +1,82 @@
+AudioUnit: let the host manage the shared AVAudioSession
+
+Set audiounit-external-session=yes before mpv_initialize when the host
+owns the session. Each player still disposes its own AudioUnit, so closing
+one player during a crossfade leaves the other player's session active.
+The default keeps mpv's session management.
+
+diff --git a/audio/out/ao_audiounit.m b/audio/out/ao_audiounit.m
+index afb82d2..dda2d3b 100644
+--- a/audio/out/ao_audiounit.m
++++ b/audio/out/ao_audiounit.m
+@@ -33,6 +33,7 @@
+ struct priv {
+     AudioUnit audio_unit;
+     double device_latency;
++    bool external_session;
+ };
+
+ static OSStatus au_get_ary(AudioUnit unit, AudioUnitPropertyID inID, AudioUnitScope inScope, AudioUnitElement inElement, void **data, UInt32 *outDataSize)
+@@ -109,21 +110,23 @@ static bool init_audiounit(struct ao *ao)
+     AudioChannelLayout *layout = NULL;
+     struct priv *p = ao->priv;
+     AVAudioSession *instance = AVAudioSession.sharedInstance;
+-    AVAudioSessionPortDescription *port = nil;
+-    NSInteger maxChannels = instance.maximumOutputNumberOfChannels;
+-    NSInteger prefChannels = MIN(maxChannels, ao->channels.num);
+
+-    MP_VERBOSE(ao, "max channels: %ld, requested: %d\n", maxChannels, (int)ao->channels.num);
++    if (!p->external_session) {
++        NSInteger maxChannels = instance.maximumOutputNumberOfChannels;
++        NSInteger prefChannels = MIN(maxChannels, ao->channels.num);
+
+-    AVAudioSessionCategoryOptions options = 0;
+-    if (!(ao->init_flags & AO_INIT_EXCLUSIVE)) {
+-        options |= AVAudioSessionCategoryOptionMixWithOthers;
+-    }
++        MP_VERBOSE(ao, "max channels: %ld, requested: %d\n", maxChannels, (int)ao->channels.num);
+
+-    [instance setCategory:AVAudioSessionCategoryPlayback withOptions:options error:nil];
+-    [instance setMode:AVAudioSessionModeMoviePlayback error:nil];
+-    [instance setActive:YES error:nil];
+-    [instance setPreferredOutputNumberOfChannels:prefChannels error:nil];
++        AVAudioSessionCategoryOptions options = 0;
++        if (!(ao->init_flags & AO_INIT_EXCLUSIVE)) {
++            options |= AVAudioSessionCategoryOptionMixWithOthers;
++        }
++
++        [instance setCategory:AVAudioSessionCategoryPlayback withOptions:options error:nil];
++        [instance setMode:AVAudioSessionModeMoviePlayback error:nil];
++        [instance setActive:YES error:nil];
++        [instance setPreferredOutputNumberOfChannels:prefChannels error:nil];
++    }
+
+     AudioComponentDescription desc = (AudioComponentDescription) {
+         .componentType         = kAudioUnitType_Output,
+@@ -237,10 +240,12 @@ static void uninit(struct ao *ao)
+     AudioUnitUninitialize(p->audio_unit);
+     AudioComponentInstanceDispose(p->audio_unit);
+
+-    [AVAudioSession.sharedInstance
+-        setActive:NO
+-        withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
+-        error:nil];
++    if (!p->external_session) {
++        [AVAudioSession.sharedInstance
++            setActive:NO
++            withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
++            error:nil];
++    }
+ }
+
+ static int init(struct ao *ao)
+@@ -264,4 +269,9 @@ const struct ao_driver audio_out_audiounit = {
+     .reset          = stop,
+     .start          = start,
+     .priv_size      = sizeof(struct priv),
++    .options_prefix = "audiounit",
++    .options        = (const struct m_option[]){
++        {"external-session", OPT_BOOL(external_session)},
++        {0}
++    },
+ };

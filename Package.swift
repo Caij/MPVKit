@@ -176,45 +176,45 @@ let package = Package(
 
         .binaryTarget(
             name: "Libplacebo",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libplacebo.xcframework.zip",
-            checksum: "2326f08d774a53a2d51dd3c33932af824b652163d95dc1f29b4fe3dfcb26e608"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libplacebo.xcframework.zip",
+            checksum: "125bcc136736631f18b406e95d8458e8e8996a034129f18745e59536ddd9db81"
         ),
 
         .binaryTarget(
             name: "Libavcodec",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavcodec.xcframework.zip",
-            checksum: "e2aaadc48e79b63ffead9f79113ac68ec0e0e696d24bcfa1f7ce5875a67c4240"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavcodec.xcframework.zip",
+            checksum: "a451e221efa3fd03f7b319a043c1a093bb1b59edb2edd25d160bc6b58a99116f"
         ),
         .binaryTarget(
             name: "Libavformat",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavformat.xcframework.zip",
-            checksum: "e27326d645e028e8e2d15a345a20dbb4f8271396ce38e8785a85a9ee4b269831"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavformat.xcframework.zip",
+            checksum: "a8d66f7af572e62c9b4b35fcdd32de8e3a2a6087b80539f7c70f1afea3a11b38"
         ),
         .binaryTarget(
             name: "Libavfilter",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavfilter.xcframework.zip",
-            checksum: "a39e037a4b98073532af1020460e4ed9174def71f42596c7986a5dacd9c86372"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavfilter.xcframework.zip",
+            checksum: "45184bbbcc87145c9925d18e09b6fcf63b6339f16f3504bdf39fdd15b0d075c9"
         ),
         .binaryTarget(
             name: "Libavutil",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libavutil.xcframework.zip",
-            checksum: "9108ee5ba8653585293a783fd60c0fbc87e026ae7f393f5364f7156f750ffa0d"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libavutil.xcframework.zip",
+            checksum: "009c1514be48d37ab08459df683c0a40ccaddb37d226f37c76028711aca0c5b3"
         ),
         .binaryTarget(
             name: "Libswresample",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libswresample.xcframework.zip",
-            checksum: "2c35f80ffa23d419d4b7bff7ef72a021484fd7e34b71f7a4877dd624028f8ec5"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libswresample.xcframework.zip",
+            checksum: "db363b20fa8d058ca53b3ecbcac1b1ae61322265004db27cc8ce8150672e8910"
         ),
         .binaryTarget(
             name: "Libswscale",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libswscale.xcframework.zip",
-            checksum: "094380044c7918418cdac71ad0167476627fbdc7af6b5660b12d71f2ec33b0e3"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libswscale.xcframework.zip",
+            checksum: "328f8b37d7d6a8689a77c042f872a8c618292d4a4edd90b367d56f40c56fba76"
         ),
 
         .binaryTarget(
             name: "Libmpv",
-            url: "https://github.com/Caij/MPVKit/releases/download/0.41.0-audio.2/Libmpv.xcframework.zip",
-            checksum: "04840641d18ef2df59e2d457d4c9b626043249adcd7835cea4a785930f3ddb94"
+            url: "https://github.com/Caij/MPVKit/releases/download/0.42.0-audio.1/Libmpv.xcframework.zip",
+            checksum: "53c6a2121bb969a04c6209afe5c8e24cdf9bbbd299f8d0d8f285beab63dd59f6"
         ),
         //AUTO_GENERATE_TARGETS_END//
     ]
